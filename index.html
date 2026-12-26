@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070516" />
+  <title>Dany Credit Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans Sinhala"', '"Noto Sans Tamil"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .wave-stage {
+      background:
+        radial-gradient(circle at 30% 45%, rgba(34, 211, 238, 0.22), transparent 52%),
+        radial-gradient(circle at 72% 55%, rgba(192, 132, 252, 0.22), transparent 55%),
+        #070516;
+    }
+    .wave-glow {
+      filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.45)) drop-shadow(0 0 28px rgba(168, 85, 247, 0.35));
+    }
+    .listening .wave-bar {
+      animation: waveBounce 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes waveBounce {
+      0% { transform: scaleY(0.75); }
+      100% { transform: scaleY(1.22); }
+    }
+  </style>
+</head>
+<body class="bg-[#070516] text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- Minimal Top Header -->
+  <header class="sticky top-0 z-20 bg-[#070516]/90 backdrop-blur border-b border-white/10">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-bold tracking-wide text-white truncate">Dany Credit Assistant</h1>
+        <p class="text-[11px] text-slate-400 truncate">Voice Assistant • Credit Guidelines</p>
+      </div>
+
+      <div class="inline-flex p-0.5 rounded-xl bg-white/10 border border-white/10 shrink-0">
+        <button type="button" data-lang="en" class="lang-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-cyan-400 text-slate-950">EN</button>
+        <button type="button" data-lang="si" class="lang-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300">සිං</button>
+        <button type="button" data-lang="ta" class="lang-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300">தமி</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="flex-1 max-w-xl w-full mx-auto px-4 py-5 flex flex-col gap-4">
+
+    <!-- Sound-Wave Voice Mic Hero -->
+    <section id="waveStage" class="wave-stage border border-white/10 rounded-3xl py-7 px-4 flex flex-col items-center justify-center gap-3 shadow-2xl">
+      <button type="button" id="micBtn" aria-label="Voice Mic" class="wave-glow group relative w-full max-w-md flex flex-col items-center justify-center focus:outline-none cursor-pointer">
+        <svg viewBox="0 0 420 130" class="w-full h-28 sm:h-32 overflow-visible">
+          <defs>
+            <linearGradient id="cyanWave" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#2563eb" />
+              <stop offset="55%" stop-color="#06b6d4" />
+              <stop offset="100%" stop-color="#67e8f9" />
+            </linearGradient>
+            <linearGradient id="violetWave" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9333ea" />
+              <stop offset="55%" stop-color="#d946ef" />
+              <stop offset="100%" stop-color="#f0abfc" />
+            </linearGradient>
+          </defs>
+
+          <!-- Left Cyan Sound Wave -->
+          <path class="wave-bar" style="transform-origin: 145px 65px;" fill="url(#cyanWave)"
+            d="M15,65 C45,65 55,48 75,48 C95,48 102,22 124,22 C142,22 146,56 168,65 C146,74 142,108 124,108 C102,108 95,82 75,82 C55,82 45,65 15,65 Z" />
+
+          <!-- Right Violet/Magenta Sound Wave -->
+          <path class="wave-bar" style="transform-origin: 275px 65px;" fill="url(#violetWave)"
+            d="M405,65 C375,65 365,44 345,44 C325,44 318,16 296,16 C278,16 274,56 252,65 C274,74 278,114 296,114 C318,114 325,86 345,86 C365,86 375,65 405,65 Z" />
+
+          <!-- Center Mic Badge -->
+          <circle cx="210" cy="65" r="32" fill="#120c2e" stroke="url(#cyanWave)" stroke-width="2.5" />
+          <g transform="translate(198, 49)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="2" width="10" height="16" rx="5" />
+            <path d="M3 13a9 9 0 0 0 18 0" />
+            <path d="M12 22v6" />
+            <path d="M8 28h8" />
+          </g>
+        </svg>
+        <span id="micLabel" class="text-xs font-semibold tracking-wider uppercase text-cyan-200/90 mt-1">
+          Voice Assistant
+        </span>
+      </button>
+    </section>
+
+    <!-- Answer / Transcript Log -->
+    <section id="chatStream" class="flex-1 bg-[#0d0a24]/90 border border-white/10 rounded-2xl p-4 space-y-3 overflow-y-auto max-h-[42vh]">
+      <div class="text-xs text-slate-400 text-center">
+        Dany voice assistant ready • EN / SI / TA
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Typing Dock (ONLY Typing input + Send) -->
+  <footer class="sticky bottom-0 z-20 bg-[#070516]/95 backdrop-blur border-t border-white/10">
+    <div class="max-w-xl mx-auto px-4 py-3 flex items-center gap-2 bg-white/10 border border-white/15 rounded-2xl mx-4 my-2.5">
+      <input
+        id="typingInput"
+        type="text"
+        placeholder="Typing..."
+        autocomplete="off"
+        class="flex-1 bg-transparent px-2 py-2 text-sm text-white placeholder-slate-400 focus:outline-none"
+      />
+      <button
+        type="button"
+        id="sendBtn"
+        aria-label="Send"
+        class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-fuchsia-500 text-slate-950 text-xs font-extrabold cursor-pointer"
+      >
+        Send
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    const BIC_SLABS = {
+      en: [
+        { range: 'Below Rs. 0.1 Mn', commission: '3%' },
+        { range: 'Rs. 0.1 Mn to 0.199 Mn', commission: 'Rs. 20,000' },
+        { range: 'Rs. 0.2 Mn to 0.999 Mn', commission: 'Rs. 30,000' },
+        { range: 'Rs. 1.0 Mn and above', commission: 'Rs. 40,000' }
+      ],
+      si: [
+        { range: 'රු. මිලියන 0.1 ට අඩු', commission: '3%' },
+        { range: 'රු. මිලියන 0.1 සිට 0.199 දක්වා', commission: 'රු. 20,000' },
+        { range: 'රු. මිලියන 0.2 සිට 0.999 දක්වා', commission: 'රු. 30,000' },
+        { range: 'රු. මිලියන 1.0 සහ ඊට වැඩි', commission: 'රු. 40,000' }
+      ],
+      ta: [
+        { range: 'ரூ. 0.1 மில்லியனுக்குக் கீழ்', commission: '3%' },
+        { range: 'ரூ. 0.1 மில்லியன் முதல் 0.199 மில்லியன் வரை', commission: 'ரூ. 20,000' },
+        { range: 'ரூ. 0.2 மில்லியன் முதல் 0.999 மில்லியன் வரை', commission: 'ரூ. 30,000' },
+        { range: 'ரூ. 1.0 மில்லியன் மற்றும் அதற்கு மேல்', commission: 'ரூ. 40,000' }
+      ]
+    };
+
+    const STAMP_SPLIT = {
+      en: 'Lease: 2% from total receivable | Hire Purchase: 1% from total receivable',
+      si: 'ලීසිං: මුළු ලැබිය යුතු වටිනාකමෙන් 2% | කුලී සින්නක්කර: මුළු ලැබිය යුතු වටිනාකමෙන් 1%',
+      ta: 'குத்தகை: மொத்த பெறத்தக்க தொகையில் 2% | வாடகை கொள்முதல்: மொத்த பெறத்தக்க தொகையில் 1%'
+    };
+
+    const GUIDELINES_SOURCE = {
+      deviationApprovalRule: 'Any deviations to above criteria should be approved by SMG C / AGM C / DGM C or DMD',
+      products: [
+        { id: 'reg-three-wheelers', cat: 'EQUIPMENT', en: 'Reg Three wheelers', si: 'ලියාපදිංචි ත්‍රිරෝද රථ', ta: 'பதிவு செய்யப்பட்ட முச்சக்கர வண்டிகள்', exposure_en: 'Q number above - 60% (Excluding BI charges. Not applicable for Hattrick TW promotion)', tenure: '1 to 5 years', bic: BIC_SLABS, stamp: 'N/A' },
+        { id: 'reg-cars-vans-double-cabs', cat: 'EQUIPMENT', en: 'Reg Cars, Vans and Double cabs', si: 'ලියාපදිංචි කාර්, වෑන් සහ ඩබල් කැබ්', ta: 'பதிவு செய்யப்பட்ட கார்கள், வேன்கள் மற்றும் டபுள் கேப்கள்', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 to 6 years', bic_en: '2% of the amount financed', stamp: STAMP_SPLIT, residuals_en: '18M-75%, 24M-65%, 36M-55%, 48M-45%, 60M-40%, 72M-30% (YOM 2000+)', remarks_en: 'Prior approval for YOM 1980-1985 from credit committee member' },
+        { id: 'reg-trucks-and-lorries', cat: 'EQUIPMENT', en: 'Reg Trucks, Lorries and Double cabs', si: 'ලියාපදිංචි ට්‍රක් රථ, ලොරි සහ ඩබල් කැබ්', ta: 'பதிவு செய்யப்பட்ட லாரிகள், டிரக்குகள் மற்றும் டபுள் கேப்கள்', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 to 6 years', bic_en: '2%', stamp: 'N/A' },
+        { id: 'reg-indian-minitrucks', cat: 'EQUIPMENT', en: 'Reg Indian Minitrucks', si: 'ලියාපදිංචි ඉන්දියානු මිනි ට්‍රක් රථ', ta: 'பதிவு செய்யப்பட்ட இந்திய மினி டிரக்குகள்', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 to 5 years', bic_en: '2%', stamp: '2% of total rentals receivable' },
+        { id: 'reg-indian-trucks', cat: 'EQUIPMENT', en: 'Reg Indian Trucks', si: 'ලියාපදිංචි ඉන්දියානු ට්‍රක් රථ', ta: 'பதிவு செய்யப்பட்ட இந்திய டிரக்குகள்', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 to 5 years', bic_en: '2%', stamp: '2% excluding L category units' },
+        { id: 'small-cars', cat: 'EQUIPMENT', en: 'Small Cars', si: 'කුඩා කාර්', ta: 'சிறிய கார்கள்', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 to 6 years', bic_en: '2%', stamp: 'LF: 2% | Loan: 0.1%' },
+        { id: 'tw-hattrick', cat: 'EQUIPMENT', en: 'TW Hattrick', si: 'TW Hattrick', ta: 'TW Hattrick', exposure_en: 'Maximum 60% Including Capitalization (Excluding BI charges)', tenure: '1 to 5 years', bic: BIC_SLABS, remarks_en: 'Add Rs. 500/- to monthly rental compulsorily' },
+        { id: 'reg-motor-bikes', cat: 'EQUIPMENT', en: 'Reg Motor Bikes', si: 'ලියාපදිංචි යතුරුපැදි', ta: 'பதிவு செய்யப்பட்ட மோட்டார் சைக்கிள்கள்', exposure_en: 'Maximum 60% Including Capitalization (70% under applicable promotion)', tenure: '1 to 5 years', bic_en: '3%', stamp: '2%' },
+        { id: 'tractor', cat: 'EQUIPMENT', en: 'Tractor', si: 'ට්‍රැක්ටර්', ta: 'டிராக்டர்', exposure_en: 'Reg units up to 60%', tenure: '1 to 5 years', bic_en: '2%', stamp: 'N/A' },
+        { id: 'al', cat: 'AUTO_LOAN', en: 'AL (Auto Loan)', si: 'AL (ඔටෝ ලෝන්)', ta: 'AL (ஆட்டோ லோன்)', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 to 5 years', guarantors: 'Minimum 2', bic_en: '2% (capitalised)', stamp: '0.1%', early_term: '10% of capital outstanding' },
+        { id: 'alec', cat: 'AUTO_LOAN', en: 'ALEC', si: 'ALEC', ta: 'ALEC', exposure_en: 'Max 50% (CM/RM), Max 60% (SM-C/SAGM-C/DGM-C/DMD)', tenure: '1 year', guarantors: 'Minimum 1', stamp: '0.1%', early_term: 'No pre termination fee' },
+        { id: 'express-od', cat: 'AUTO_LOAN', en: 'Express OD', si: 'Express OD', ta: 'Express OD', exposure_en: 'Maximum 50%', tenure: '1 year', guarantors: 'Minimum 1', stamp: '0.1%', early_term: 'No pre termination fee' },
+        { id: 'ec-leasing', cat: 'EC_LEASING', en: 'EC - Leasing', si: 'EC - ලීසිං', ta: 'EC - குத்தகை', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 year', stamp: '2%' },
+        { id: 'professionals', cat: 'CAMPAIGNS', en: 'Professionals', si: 'වෘත්තිකයන්', ta: 'தொழில்வல்லுநர்கள்', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 to 5 years', bic_en: '2%', remarks_en: 'Amount financed < Rs. 15 Mn' },
+        { id: 'foreign-employees', cat: 'CAMPAIGNS', en: 'Foreign Employees', si: 'විදේශ සේවා නියුක්තිකයන්', ta: 'வெளிநாட்டு பணியாளர்கள்', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 to 5 years', bic_en: '2%' },
+        { id: 'brand-new-motor-bikes', cat: 'UNREGISTERED', en: 'Brand New Motor Bikes', si: 'අලුත්ම යතුරුපැදි', ta: 'புத்தம் புதிய மோட்டார் சைக்கிள்கள்', exposure_en: 'Maximum 40% Excluding Capitalization', tenure: '1 to 5 years', bic_en: '3%', stamp: '2%' },
+        { id: 'ur-cars-vans-double-cabs', cat: 'UNREGISTERED', en: 'UR cars, vans and double cabs', si: 'ලියාපදිංචි නොකළ (UR) කාර්, වෑන් සහ ඩබල් කැබ්', ta: 'பதிவு செய்யப்படாத (UR) கார்கள், வேன்கள் மற்றும் டபுள் கேப்கள்', exposure_en: 'Maximum 40% Excluding Capitalization', tenure: '1 to 7 years', bic_en: '2%', stamp: STAMP_SPLIT },
+        { id: 'ur-trucks-and-lorries', cat: 'UNREGISTERED', en: 'UR Trucks, lorries and double cabs', si: 'ලියාපදිංචි නොකළ (UR) ට්‍රක් රථ, ලොරි සහ ඩබල් කැබ්', ta: 'பதிவு செய்யப்படாத (UR) லாரிகள், டிரக்குகள் மற்றும் டபுள் கேப்கள்', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 to 6 years', bic_en: '2%', stamp: 'N/A' },
+        { id: 'brand-new-indian-minitrucks', cat: 'UNREGISTERED', en: 'Brand New Indian Minitrucks', si: 'අලුත්ම ඉන්දියානු මිනි ට්‍රක් රථ', ta: 'புத்தம் புதிய இந்திய மினி டிரக்குகள்', exposure_en: 'Maximum 60% Excluding Capitalization', tenure: '1 to 6 years', bic_en: '2%', stamp: '2%' },
+        { id: 'brand-new-three-wheelers', cat: 'UNREGISTERED', en: 'Brand new Three Wheelers', si: 'අලුත්ම ත්‍රිරෝද රථ', ta: 'புத்தம் புதிய முச்சக்கர வண்டிகள்', exposure_en: '40% Excluding Capitalization', tenure: '1 to 5 years', bic: BIC_SLABS, stamp: 'N/A' }
+      ]
+    };
+
+    let currentLang = 'en';
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+
+    const waveStage = document.getElementById('waveStage');
+    const micBtn = document.getElementById('micBtn');
+    const micLabel = document.getElementById('micLabel');
+    const chatStream = document.getElementById('chatStream');
+    const typingInput = document.getElementById('typingInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLang = btn.dataset.lang;
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          b.className = b.dataset.lang === currentLang
+            ? 'lang-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-cyan-400 text-slate-950'
+            : 'lang-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300';
+        });
+      });
+    });
+
+    function buildPrompt() {
+      const langMap = { en: 'English', si: 'Sinhala', ta: 'Tamil' };
+      return [
+        'You are Dany Credit Assistant.',
+        `Reply in ${langMap[currentLang]} (or match the user language if clearly different).`,
+        'Answer ONLY using the Credit Guidelines JSON source below. Do not invent values.',
+        'SOURCE:',
+        JSON.stringify(GUIDELINES_SOURCE)
+      ].join('\n');
+    }
+
+    function addBubble(role, text) {
+      const div = document.createElement('div');
+      const isUser = role === 'user';
+      div.className = isUser
+        ? 'ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-gradient-to-r from-cyan-500 to-fuchsia-600 text-white px-4 py-2.5 text-sm whitespace-pre-line'
+        : 'mr-auto max-w-[92%] rounded-2xl rounded-bl-sm bg-white/10 border border-white/10 text-slate-100 px-4 py-3 text-sm whitespace-pre-line';
+      div.textContent = text;
+
+      if (!isUser && text && 'speechSynthesis' in window) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Listen';
+        btn.className = 'mt-2 block text-[11px] font-bold text-cyan-300 hover:underline';
+        btn.addEventListener('click', () => {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = currentLang === 'si' ? 'si-LK' : currentLang === 'ta' ? 'ta-LK' : 'en-US';
+          window.speechSynthesis.speak(u);
+        });
+        div.appendChild(btn);
+      }
+
+      chatStream.appendChild(div);
+      chatStream.scrollTop = chatStream.scrollHeight;
+      return div;
+    }
+
+    async function sendToGemini(parts) {
+      const loading = addBubble('assistant', '...');
+      try {
+        const res = await fetch('/api/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'gemini-2.5-flash',
+            systemInstruction: buildPrompt(),
+            parts
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        loading.remove();
+        addBubble('assistant', data.answer || 'No answer.');
+      } catch (err) {
+        loading.textContent = err.message;
+      }
+    }
+
+    function submitTyping() {
+      const q = typingInput.value.trim();
+      if (!q) return;
+      typingInput.value = '';
+      addBubble('user', q);
+      sendToGemini([{ text: q }]);
+    }
+
+    sendBtn.addEventListener('click', submitTyping);
+    typingInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitTyping(); });
+
+    micBtn.addEventListener('click', async () => {
+      if (!isRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          audioChunks = [];
+          mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            const base64 = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onloadend = () => resolve(String(r.result).split(',')[1]);
+              r.onerror = reject;
+              r.readAsDataURL(blob);
+            });
+            addBubble('user', '🎤');
+            await sendToGemini([
+              { inlineData: { mimeType: blob.type || 'audio/webm', data: base64 } },
+              { text: 'Answer this voice question strictly from the Credit Guidelines source data.' }
+            ]);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          waveStage.classList.add('listening');
+          micLabel.textContent = 'Listening... Tap to stop';
+        } catch (err) {
+          addBubble('assistant', err.message);
+        }
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        waveStage.classList.remove('listening');
+        micLabel.textContent = 'Voice Assistant';
+      }
+    });
+  </script>
+</body>
+</html>
