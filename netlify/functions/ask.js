@@ -15,7 +15,7 @@ export default async (req) => {
   }
 
   try {
-    const { systemInstruction, parts, model = "gemini-2.5-flash" } = await req.json();
+    const { systemInstruction, parts, model = "gemini-3.5-flash-lite" } = await req.json();
 
     const geminiRes = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
