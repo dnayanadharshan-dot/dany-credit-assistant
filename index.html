@@ -130,6 +130,8 @@
   </footer>
 
   <script>
+    const FALLBACK_REPLY = 'Im sorry please contact Credit Mangers';
+
     const BIC_SLABS = {
       en: [
         { range: 'Below Rs. 0.1 Mn', commission: '3%' },
@@ -187,6 +189,7 @@
     let mediaRecorder = null;
     let audioChunks = [];
     let isRecording = false;
+    let isSpeaking = false;
 
     const waveStage = document.getElementById('waveStage');
     const micBtn = document.getElementById('micBtn');
@@ -212,12 +215,38 @@
         'You are Dany Credit Assistant.',
         `Reply in ${langMap[currentLang]} (or match the user language if clearly different).`,
         'Answer ONLY using the Credit Guidelines JSON source below. Do not invent values.',
+        `If the question is outside the Credit Guidelines source data (or missing/unsupported), reply with this exact text only: "${FALLBACK_REPLY}"`,
         'SOURCE:',
         JSON.stringify(GUIDELINES_SOURCE)
       ].join('\n');
     }
 
-    function addBubble(role, text) {
+    function speakText(text, btnEl) {
+      if (!('speechSynthesis' in window) || !text) return;
+      if (isSpeaking) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+        if (btnEl) btnEl.textContent = 'Listen';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const isFallback = text.trim() === FALLBACK_REPLY;
+      u.lang = isFallback ? 'en-US' : (currentLang === 'si' ? 'si-LK' : currentLang === 'ta' ? 'ta-LK' : 'en-US');
+      isSpeaking = true;
+      if (btnEl) btnEl.textContent = 'Stop';
+      u.onend = () => {
+        isSpeaking = false;
+        if (btnEl) btnEl.textContent = 'Listen';
+      };
+      u.onerror = () => {
+        isSpeaking = false;
+        if (btnEl) btnEl.textContent = 'Listen';
+      };
+      window.speechSynthesis.speak(u);
+    }
+
+    function addBubble(role, text, autoSpeak = false) {
       const div = document.createElement('div');
       const isUser = role === 'user';
       div.className = isUser
@@ -228,15 +257,11 @@
       if (!isUser && text && 'speechSynthesis' in window) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = 'Listen';
+        btn.textContent = autoSpeak ? 'Stop' : 'Listen';
         btn.className = 'mt-2 block text-[11px] font-bold text-cyan-300 hover:underline';
-        btn.addEventListener('click', () => {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = currentLang === 'si' ? 'si-LK' : currentLang === 'ta' ? 'ta-LK' : 'en-US';
-          window.speechSynthesis.speak(u);
-        });
+        btn.addEventListener('click', () => speakText(text, btn));
         div.appendChild(btn);
+        if (autoSpeak) speakText(text, btn);
       }
 
       chatStream.appendChild(div);
@@ -258,8 +283,9 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const reply = (data.answer || '').trim() || FALLBACK_REPLY;
         loading.remove();
-        addBubble('assistant', data.answer || 'No answer.');
+        addBubble('assistant', reply, true);
       } catch (err) {
         loading.textContent = err.message;
       }
@@ -295,7 +321,7 @@
             addBubble('user', '🎤');
             await sendToGemini([
               { inlineData: { mimeType: blob.type || 'audio/webm', data: base64 } },
-              { text: 'Answer this voice question strictly from the Credit Guidelines source data.' }
+              { text: `Answer this voice question strictly from the Credit Guidelines source data. If outside the guidelines, reply ONLY: "${FALLBACK_REPLY}".` }
             ]);
           };
           mediaRecorder.start();
